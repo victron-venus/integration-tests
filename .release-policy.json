@@ -60,7 +60,7 @@
     ]
   },
   "fuzzing": {
-    "toolkit_ref": "6f386436b2ac719c80449d37049326bfcfcf84ba"
+    "toolkit_ref": "53886319e9b76f38db26e6257d19c4f3a7c7547b"
   },
   "toolkit_revision": "21f8041a2a11a13367f49a37e624ac51ab8c4481",
   "change_scope": {
