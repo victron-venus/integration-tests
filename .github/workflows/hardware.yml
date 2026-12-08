@@ -68,8 +68,10 @@ jobs:
           DEVICE_ID: ${{ inputs.device }}
           EXECUTE: ${{ inputs.execute }}
         run: |
-          case "$DEVICE_ID" in ''|*[!a-zA-Z0-9_-]*) exit 2 ;; esac
-          args=(--inventory "/etc/victron-lab/$DEVICE_ID.json" --output "reports/hardware-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT")
+          case "$DEVICE_ID" in
+            ''|*[!a-zA-Z0-9_-]*) exit 2 ;;
+            *) args=(--inventory "/etc/victron-lab/$DEVICE_ID.json" --output "reports/hardware-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT") ;;
+          esac
           if [ "$EXECUTE" = true ]; then
             args+=(--execute --ack-device "$DEVICE_ID")
           fi
