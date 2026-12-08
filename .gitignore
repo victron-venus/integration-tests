@@ -27,3 +27,5 @@ sources/
 .fuzz-results/
 release-dist/
 A*S.md
+
+AGENTS.md
