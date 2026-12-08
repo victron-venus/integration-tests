@@ -5,6 +5,7 @@ import re
 import tomllib
 from pathlib import Path
 
+NAME_SEPARATORS = r"[-_.]+"
 PIN = re.compile(r"([A-Za-z0-9][A-Za-z0-9._-]*)==([A-Za-z0-9][A-Za-z0-9.!+_-]*)")
 
 
@@ -19,7 +20,7 @@ def direct_pins(text):
         if match is None:
             raise ValueError(f"Runner input requires an unconditional exact pin: {line}")
         name, version = match.groups()
-        name = re.sub(r"[-_.]+", "-", name).lower()
+        name = re.sub(NAME_SEPARATORS, "-", name).lower()
         if name in pins:
             raise ValueError(f"Duplicate runner input: {name}")
         pins[name] = version
@@ -39,7 +40,7 @@ def validate_lock(inputs, lock):
         if match is None:
             raise ValueError("Unsupported runner lock record")
         name, version = match.groups()
-        name = re.sub(r"[-_.]+", "-", name).lower()
+        name = re.sub(NAME_SEPARATORS, "-", name).lower()
         tail = line[match.end():].strip()
         records.setdefault(name, []).append((version, tail))
     for name, version in direct_pins(inputs).items():
@@ -66,12 +67,12 @@ def validate_uv_lock(inputs, project, lock):
         match = re.match(r"([A-Za-z0-9][A-Za-z0-9._-]*)(?=$|[\s<>=!~;\[(@])", requirement)
         if match is None:
             raise ValueError("Unsupported project dependency name")
-        name = re.sub(r"[-_.]+", "-", match[1]).lower()
+        name = re.sub(NAME_SEPARATORS, "-", match[1]).lower()
         if name not in pins:
             raise ValueError(f"Project dependency lacks an unconditional runner pin: {name}")
         entries = [
             package for package in packages
-            if re.sub(r"[-_.]+", "-", package["name"]).lower() == name
+            if re.sub(NAME_SEPARATORS, "-", package["name"]).lower() == name
             and "registry" in package.get("source", {})
         ]
         if not entries or any(package["version"] != pins[name] for package in entries):
