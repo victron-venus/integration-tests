@@ -94,8 +94,9 @@ class UvLockTests(unittest.TestCase):
             validate_uv_lock("websockets==17.2", self.project, lock)
 
     def test_project_dependency_must_have_a_runner_pin(self):
+        lock = self.entry("17.2")
         with self.assertRaisesRegex(ValueError, "lacks.*runner pin"):
-            validate_uv_lock("pytest==9.1.1", self.project, self.entry("17.2"))
+            validate_uv_lock("pytest==9.1.1", self.project, lock)
 
 
 if __name__ == "__main__":
