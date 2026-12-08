@@ -538,11 +538,8 @@ def candidate_provenance(
     )
 
 
-def prepare(args: argparse.Namespace) -> dict[str, object]:
-    """Freeze one durable plan before any platform build consumes version files."""
-    inputs = event_inputs()
-    channel: object
-    kind = os.environ.get("GITHUB_EVENT_NAME")
+def selected_channel(kind: str | None, inputs: dict[str, object]) -> str:
+    """Map the triggering event to the only release channel it may publish."""
     if kind == "schedule":
         channel = "nightly"
     elif kind == "push":
@@ -552,7 +549,14 @@ def prepare(args: argparse.Namespace) -> dict[str, object]:
     rc.require(
         channel in {"nightly", "beta", "rc", "stable"}, "Invalid release channel"
     )
-    channel = cast(str, channel)
+    return cast(str, channel)
+
+
+def prepare(args: argparse.Namespace) -> dict[str, object]:
+    """Freeze one durable plan before any platform build consumes version files."""
+    inputs = event_inputs()
+    kind = os.environ.get("GITHUB_EVENT_NAME")
+    channel = selected_channel(kind, inputs)
     if kind == "workflow_dispatch" and channel != "nightly":
         rc.require(
             os.environ.get("PUBLICATION_ENABLED") == "true",
@@ -698,6 +702,26 @@ def fuzz_manifest_fields(
     }
 
 
+def source_snapshot(
+    gh: StateGitHub, run: dict[str, object], info: dict[str, object], channel: str
+) -> tuple[str, tuple[str, object], bool]:
+    """Prove the default branch still points at the published run's commit."""
+    source_path = f"git/ref/heads/{quote(cast(str, info['default_branch']), safe='')}"
+    source_ref = (source_path, gh.api(source_path))
+    automatic = (run["event"], channel) in {("push", "beta"), ("schedule", "nightly")}
+    if automatic:
+        captured = source_ref[1]
+        rc.require(
+            isinstance(captured, dict)
+            and captured.get("ref") == f"refs/heads/{info['default_branch']}"
+            and isinstance(captured.get("object"), dict)
+            and cast(dict[str, object], captured["object"]).get("type") == "commit"
+            and cast(dict[str, object], captured["object"]).get("sha") == run["head_sha"],
+            "Default branch moved before source snapshot",
+        )
+    return source_path, source_ref, automatic
+
+
 # Keep the immutable evidence and final public mutation in the same operation.
 # pylint: disable-next=too-many-locals
 def publish_versioned(args: argparse.Namespace) -> dict[str, object]:
@@ -806,19 +830,7 @@ def publish_versioned(args: argparse.Namespace) -> dict[str, object]:
         )
         rc.EVIDENCE.parent.mkdir(parents=True, exist_ok=True)
         rc.EVIDENCE.write_bytes(content)
-        source_path = f"git/ref/heads/{quote(cast(str, info['default_branch']), safe='')}"
-        source_ref = (source_path, gh.api(source_path))
-        automatic = (run["event"], channel) in {("push", "beta"), ("schedule", "nightly")}
-        if automatic:
-            captured = source_ref[1]
-            rc.require(
-                isinstance(captured, dict)
-                and captured.get("ref") == f"refs/heads/{info['default_branch']}"
-                and isinstance(captured.get("object"), dict)
-                and cast(dict[str, object], captured["object"]).get("type") == "commit"
-                and cast(dict[str, object], captured["object"]).get("sha") == run["head_sha"],
-                "Default branch moved before source snapshot",
-            )
+        source_path, source_ref, automatic = source_snapshot(gh, run, info, channel)
 
         def confirm_automatic_source() -> None:
             rc.require(rc.repository_info(gh)["default_branch"] == info["default_branch"],
