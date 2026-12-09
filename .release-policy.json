@@ -38,6 +38,13 @@
         "field": "project.version",
         "value": "package",
         "ecosystem": "pep440"
+      },
+      {
+        "path": "uv.lock",
+        "format": "uv-lock",
+        "value": "package",
+        "package": "integration-tests",
+        "ecosystem": "pep440"
       }
     ],
     "artifacts": [
@@ -47,10 +54,27 @@
         "member": "integration-tests/SOURCE_VERSION",
         "value": "package"
       }
+    ],
+    "required_build_receipts": [
+      "release-inputs-package.json"
     ]
   },
   "fuzzing": {
-    "toolkit_ref": "21f8041a2a11a13367f49a37e624ac51ab8c4481"
+    "toolkit_ref": "815827a27674ca813f66757fbdba2ac60e729e26"
   },
-  "toolkit_revision": "21f8041a2a11a13367f49a37e624ac51ab8c4481"
+  "toolkit_revision": "21f8041a2a11a13367f49a37e624ac51ab8c4481",
+  "change_scope": {
+    "documentation_paths": [
+      "GOVERNANCE.md",
+      "contracts/dashboard/README.md",
+      "hardware/README.md",
+      "hardware/RELEASE_ACCEPTANCE.md"
+    ],
+    "required_paths": [
+      "CHANGELOG.md"
+    ],
+    "always_validate_workflows": [
+      "codeql.yml"
+    ]
+  }
 }

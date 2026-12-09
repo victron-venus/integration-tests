@@ -79,7 +79,7 @@ def _thread_adapter(lab):
                 return
             try:
                 self.target()
-            except BaseException as error:
+            except BaseException as error:  # NOSONAR - fake thread observes every target error
                 # Real threads do not forward target exceptions to start().
                 lab.log("thread.target_error", self.role, type(error).__name__, str(error))
 
@@ -276,7 +276,7 @@ class Lab:
             def is_file(self):
                 return self.value in lab.files
 
-            def resolve(self, strict=False):
+            def resolve(self, strict=False):  # NOSONAR - strict is unused; mirrors pathlib API
                 return self
 
             def is_relative_to(self, other):
@@ -436,7 +436,7 @@ class Lab:
                     self.config, preflight_only=self.options.get("preflight", False)
                 )
                 self.outcome = {"return": result}
-            except BaseException as error:
+            except BaseException as error:  # NOSONAR - record every target error like a real caller
                 self.exception = error
                 self.outcome = {"error": type(error).__name__, "message": str(error)}
         finally:

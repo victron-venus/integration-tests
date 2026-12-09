@@ -56,8 +56,9 @@ def test_compressed_extended_headers_cannot_bypass_expanded_limit(monkeypatch, f
         package.addfile(member, io.BytesIO(b"1"))
     assert len(archive.getvalue()) < 1024
     monkeypatch.setattr(release_artifact, "MAX_EXPANDED_ARCHIVE", 4096)
+    payload = archive.getvalue()
     with pytest.raises(ValueError, match="Expanded release archive"):
-        release_artifact._archive_payload(archive.getvalue(), "inverter-control")
+        release_artifact._archive_payload(payload, "inverter-control")
 
 
 def test_bounded_pax_metadata_keeps_original_payload_hash():
