@@ -28,14 +28,14 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: Harden the runner (Audit all outbound calls)
-        uses: step-security/harden-runner@ccd8616d44fd3846e67624a50d5aad6d37bf2d25 # v2.22.1
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with:
           egress-policy: audit
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12.13'
       - name: Plan the disabled example without device access
@@ -56,7 +56,7 @@ jobs:
     timeout-minutes: 375
     steps:
       - name: Harden the runner (Audit all outbound calls)
-        uses: step-security/harden-runner@ccd8616d44fd3846e67624a50d5aad6d37bf2d25 # v2.22.1
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with:
           egress-policy: audit
 
@@ -68,8 +68,10 @@ jobs:
           DEVICE_ID: ${{ inputs.device }}
           EXECUTE: ${{ inputs.execute }}
         run: |
-          case "$DEVICE_ID" in ''|*[!a-zA-Z0-9_-]*) exit 2 ;; esac
-          args=(--inventory "/etc/victron-lab/$DEVICE_ID.json" --output "reports/hardware-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT")
+          case "$DEVICE_ID" in
+            ''|*[!a-zA-Z0-9_-]*) exit 2 ;;
+            *) args=(--inventory "/etc/victron-lab/$DEVICE_ID.json" --output "reports/hardware-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT") ;;
+          esac
           if [ "$EXECUTE" = true ]; then
             args+=(--execute --ack-device "$DEVICE_ID")
           fi
