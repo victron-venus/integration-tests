@@ -26,7 +26,7 @@
   "versioning": {
     "schema": 1,
     "promotion": "promote-bytes",
-    "toolkit_revision": "59fdf8a865dfc33eaf571af26979277158581edf",
+    "toolkit_revision": "902cb30b2def41ea143b20e6fcfedb84b2eece69",
     "files": [
       {
         "path": "SOURCE_VERSION",
@@ -61,7 +61,7 @@
     ]
   },
   "fuzzing": {
-    "toolkit_ref": "59fdf8a865dfc33eaf571af26979277158581edf"
+    "toolkit_ref": "902cb30b2def41ea143b20e6fcfedb84b2eece69"
   },
   "toolkit_revision": "edba69c6d76e8b5b6fd74f495d30651faf58e83a",
   "change_scope": {
