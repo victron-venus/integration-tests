@@ -17,6 +17,7 @@ import package_source
 import stage_release_assets
 import version_plan
 import version_receipt
+import version_state
 
 
 class SourceDistributionTests(unittest.TestCase):
@@ -46,12 +47,10 @@ class SourceDistributionTests(unittest.TestCase):
             "Synthetic source snapshot",
         )
         self.policy = json.loads((self.root / ".release-policy.json").read_text())
-        self.base_version = version_plan.read_base_version(ROOT, self.policy)
+        self.base_version = version_state.base_version(ROOT, self.policy)
 
     def command(self, *args):
-        return subprocess.check_output(
-            args, cwd=self.root, text=True, stderr=subprocess.STDOUT
-        )
+        return subprocess.check_output(args, cwd=self.root, text=True, stderr=subprocess.STDOUT)
 
     def freeze(self, channel):
         plan = version_plan.create_plan(
@@ -65,19 +64,23 @@ class SourceDistributionTests(unittest.TestCase):
         (self.root / ".release-plan.json").write_text(json.dumps(plan))
         self.command(
             sys.executable,
-            "scripts/version_plan.py",
-            "sync",
+            "scripts/apply_release_plan.py",
             "--plan",
             ".release-plan.json",
         )
         return plan
 
     def test_beta_and_rc_archive_versions_receipts_and_component_independence(self):
-        independent = ['hardware/release_artifact.py', 'requirements-test-runner.txt']
+        independent = ["hardware/release_artifact.py", "requirements-test-runner.txt"]
         before = {name: (self.root / name).read_bytes() for name in independent}
-        metadata = {item["path"]: (self.root / item["path"]).read_bytes()
-                    for item in self.policy["versioning"]["files"]}
-        for channel, expected in (("beta", f"{self.base_version}-beta.7"), ("rc", self.base_version)):
+        metadata = {
+            item["path"]: (self.root / item["path"]).read_bytes()
+            for item in self.policy["versioning"]["files"]
+        }
+        for channel, expected in (
+            ("beta", f"{self.base_version}-beta.7"),
+            ("rc", self.base_version),
+        ):
             with self.subTest(channel=channel):
                 for name, content in metadata.items():
                     (self.root / name).write_bytes(content)
@@ -92,9 +95,7 @@ class SourceDistributionTests(unittest.TestCase):
                         .strip(),
                         expected,
                     )
-                staged = stage_release_assets.stage(
-                    self.root, channel, [channel + "/*"]
-                )
+                staged = stage_release_assets.stage(self.root, channel, [channel + "/*"])
                 inventory = [
                     {
                         "name": p.name,
@@ -118,8 +119,13 @@ class SourceDistributionTests(unittest.TestCase):
     def test_shared_local_package_command_uses_source_adapter(self):
         self.freeze("rc")
         self.command(
-            sys.executable, "scripts/release.py", "package",
-            "--version", self.base_version, "--channel", "rc",
+            sys.executable,
+            "scripts/release.py",
+            "package",
+            "--version",
+            self.base_version,
+            "--channel",
+            "rc",
         )
         archives = list((self.root / "release-dist").glob("*.tar.gz"))
         self.assertEqual(len(archives), 1)
@@ -128,19 +134,14 @@ class SourceDistributionTests(unittest.TestCase):
     def test_archive_is_reproducible_and_excludes_local_state(self):
         self.freeze("beta")
         (self.root / "private").mkdir()
-        (self.root / "private/example.local.json").write_text(
-            '{"synthetic":"do not package"}'
-        )
+        (self.root / "private/example.local.json").write_text('{"synthetic":"do not package"}')
         first = package_source.build(self.root, self.base_version, "beta", self.root / "first")
         second = package_source.build(self.root, self.base_version, "beta", self.root / "second")
         self.assertEqual(first.read_bytes(), second.read_bytes())
         with tarfile.open(first) as package:
             self.assertFalse(any("/private/" in name for name in package.getnames()))
             self.assertTrue(
-                all(
-                    item.mtime == 0 and item.uid == 0 and item.gid == 0
-                    for item in package
-                )
+                all(item.mtime == 0 and item.uid == 0 and item.gid == 0 for item in package)
             )
 
     def test_missing_and_linked_required_inputs_fail(self):
@@ -158,9 +159,7 @@ class SourceDistributionTests(unittest.TestCase):
             ["SOURCE_VERSION", "SOURCE_VERSION", "release-files.json"],
         ):
             with self.subTest(names=names):
-                (self.root / "release-files.json").write_text(
-                    json.dumps({"files": names})
-                )
+                (self.root / "release-files.json").write_text(json.dumps({"files": names}))
                 with self.assertRaises(ValueError):
                     package_source.inventory(self.root)
 
