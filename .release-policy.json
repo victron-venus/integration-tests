@@ -26,7 +26,7 @@
   "versioning": {
     "schema": 1,
     "promotion": "promote-bytes",
-    "toolkit_revision": "955981c512347726b9bd415de65e5248ce31ccea",
+    "toolkit_revision": "4ca9fd7be6ebb96a1dc3f5a26e1e6f0f325b612f",
     "files": [
       {
         "path": "SOURCE_VERSION",
@@ -61,9 +61,9 @@
     ]
   },
   "fuzzing": {
-    "toolkit_ref": "955981c512347726b9bd415de65e5248ce31ccea"
+    "toolkit_ref": "4ca9fd7be6ebb96a1dc3f5a26e1e6f0f325b612f"
   },
-  "toolkit_revision": "edba69c6d76e8b5b6fd74f495d30651faf58e83a",
+  "toolkit_revision": "4ca9fd7be6ebb96a1dc3f5a26e1e6f0f325b612f",
   "change_scope": {
     "documentation_paths": [
       "GOVERNANCE.md",
