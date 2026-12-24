@@ -100,9 +100,9 @@ To require this suite in a consumer project, reuse the workflow below and add th
 # .github/workflows/ci.yml
 jobs:
   integration-tests:
-    uses: victron-venus/integration-tests/.github/workflows/integration.yml@4716933607a6e45c9aa33c0a342ec370fd952a0c
+    uses: victron-venus/integration-tests/.github/workflows/integration.yml@f9979b550a9cd1523fcf0fe16edbe6f52a1bf7cb
     with:
-      test-suite-ref: 4716933607a6e45c9aa33c0a342ec370fd952a0c
+      test-suite-ref: f9979b550a9cd1523fcf0fe16edbe6f52a1bf7cb
 ```
 
 Pin both references to the same full commit SHA so the workflow and test suite come from the same revision. Without `test-suite-ref`, calls from another repository check out the suite from `main`, even when `uses` is pinned.
